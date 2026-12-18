@@ -1,75 +1,50 @@
-<div align="center">
-
 # Holtwood Genomics
 
-**高性能生物信息学系统软件与中文知识库**
+高性能生物信息学系统软件与中文知识库。
 
-*High-performance systems software for genomics — compression, alignment, SIMD kernels, bounded-memory pipelines.*
+这里的项目主要围绕 FASTQ 压缩、序列处理与比对、宏基因组分析，以及面向中文读者的生物信息学知识整理。部分工具同时保留 C++ 与 Rust 实现，用来比较不同的性能、安全和维护取舍。
 
-从 FASTQ 压缩、序列比对到高性能计算流水线，以及把它们讲清楚的知识库。
-同一核心工具常设 C++23 与 Rust 两条实现线：前者面向极致性能与生产部署，后者面向内存安全与可移植性；已收敛的实验路线移入归档区保留。
+> **维护模式**：生物信息项目目前只维护正确性、构建、安全和文档问题，不再持续新增主线功能。当前系统方向见 [holtwood-systems](https://github.com/holtwood-systems)。
 
-</div>
+## 项目
 
-> **维护模式（2026-11-06）**：生物信息是过去的主线，不再是当前重点。仓库保留可复现性与必要的维护修复；不新增主线功能。当前系统工作见 [holtwood-systems](https://github.com/holtwood-systems)。
-
----
-
-## 工具链
-
-### 序列压缩
+### FASTQ 压缩
 
 | 项目 | 语言 | 说明 |
-|:-----|:-----|:-----|
-| [fq-compressor](https://github.com/holtwood-genomics/fq-compressor) [🌐](https://holtwood-genomics.github.io/fq-compressor/) | C++23 | FASTQ 专用压缩归档：列式分离 + 2-bit 碱基打包 + Zstd，三层 XXH64 校验，内存有界 |
-| [fq-compressor-rust](https://github.com/holtwood-genomics/fq-compressor-rust) | Rust | 围绕块索引 `.fqc` 归档格式的独立实现，支持随机访问 |
+|---|---|---|
+| [fq-compressor](https://github.com/holtwood-genomics/fq-compressor) | C++23 | 顺序流式 FASTQ 压缩归档，强调内存有界和完整性校验 |
+| [fq-compressor-rust](https://github.com/holtwood-genomics/fq-compressor-rust) | Rust | 块索引 `.fqc` 归档实现，支持查看、校验和范围提取 |
 
-> ⚠️ **两个 `fqc` 的格式族不同。** 它们共享 `fqc` 命令名与 `.fqc` 后缀，但归档格式族互不兼容，**不能互相解码**。跨实现使用前请先确认格式族，详见各仓库 README。
-> 两者的许可证也不同，详见各自 `LICENSE`。
+两个项目都叫 `fqc`，也都使用 `.fqc` 后缀，但归档格式不同，**不能互相解码**。使用前先确认实际调用的是哪一个二进制。
 
-### 序列处理与比对
-
-| 项目 | 语言 | 说明 |
-|:-----|:-----|:-----|
-| [fastq-tools](https://github.com/holtwood-genomics/fastq-tools) | C++23 | 高性能 FASTQ 质控工具（统计 / 过滤）：零拷贝 I/O、TBB 流水线 |
-| [minibwa-rust](https://github.com/holtwood-genomics/minibwa-rust) | Rust | [lh3/minibwa](https://github.com/lh3/minibwa)（bwa-mem 继任者）的纯 Rust 移植：索引与 C 版字节级兼容，CI 对照验证，含配对端 |
-
-### 归档
+### FASTQ 处理与比对
 
 | 项目 | 语言 | 说明 |
-|:-----|:-----|:-----|
-| [bwa-rust](https://github.com/holtwood-genomics/bwa-rust) | Rust | BWA-MEM 风格比对器的从零实现（FM-index → SMEM → chaining → SW → SAM 全链路），已由 minibwa-rust 承接，保留作教学参考 |
+|---|---|---|
+| [fastq-tools](https://github.com/holtwood-genomics/fastq-tools) | C++23 | FASTQ 统计、过滤和修剪工具，使用并行流水线 |
+| [minibwa-rust](https://github.com/holtwood-genomics/minibwa-rust) | Rust | [lh3/minibwa](https://github.com/lh3/minibwa) 的纯 Rust 移植，索引与 C 版字节兼容 |
+| [bwa-rust](https://github.com/holtwood-genomics/bwa-rust) | Rust | BWA-MEM 风格比对器的早期实现；功能开发已由 minibwa-rust 承接 |
 
-### 分析流程
-
-| 项目 | 语言 | 说明 |
-|:-----|:-----|:-----|
-| [micos-2024](https://github.com/holtwood-genomics/micos-2024) [🌐](https://holtwood-genomics.github.io/micos-2024/) | Python | 2024「猛犸杯」参赛作品 · 宏基因组学端到端分析流程 |
-
-## 知识库
+### 分析流程与知识库
 
 | 项目 | 说明 |
-|:-----|:-----|
-| [wiki-bioinfo](https://github.com/holtwood-genomics/wiki-bioinfo) [🌐](https://holtwood-genomics.github.io/wiki-bioinfo/) | 面向中文社区的生物信息学体系化知识库：连接生物学对象、计算模型、核心算法、分析流程与数据资源 |
-| [awesome-bioinfo-algorithms](https://github.com/holtwood-genomics/awesome-bioinfo-algorithms) | 精选生物信息学算法知识库，含复杂度分析、CLI 维护工具与双语文档 |
+|---|---|
+| [micos-2024](https://github.com/holtwood-genomics/micos-2024) | 宏基因组分析流程：质控、物种分类、多样性、功能注释和 HTML 报告 |
+| [wiki-bioinfo](https://github.com/holtwood-genomics/wiki-bioinfo) | 面向中文社区的生物信息学知识库 |
+| [awesome-bioinfo-algorithms](https://github.com/holtwood-genomics/awesome-bioinfo-algorithms) | 生物信息学算法列表，附复杂度、分类和维护工具 |
 
 ## 工程原则
 
-- **内存上界靠设计，不靠压测** — 有界队列 + credit 反压，worst-case RSS 在实现之前推导。
-- **基准是台账，不是截图** — 合成数据与真实语料分开报告，每次变更过回归。
-- **Fail closed** — 截断、校验和不匹配、内存超预算一律报错终止，绝不静默篡改。
+- 内存上限在设计阶段确定，不靠事后压测碰运气。
+- 性能数据会记录测试环境和数据口径，不把单次截图当结论。
+- 输入损坏、校验失败或资源超限时直接报错，不静默产出错误结果。
 
-## 参与贡献（维护模式）
+## 参与
 
-不承诺新功能；优先接受正确性、构建、安全与文档修复。
+维护期内优先接受正确性、构建、安全和文档修复，不承诺新功能。
 
-- 各仓库的 `CONTRIBUTING.md` 描述该项目的具体流程；未单独定义的，以组织的
-  [贡献指南](https://github.com/holtwood-genomics/.github/blob/master/CONTRIBUTING.md) 为准
-- 安全问题请走各仓库的**私有漏洞上报**通道，详见
-  [安全策略](https://github.com/holtwood-genomics/.github/blob/master/SECURITY.md)
-- 所有仓库遵循[行为准则](https://github.com/holtwood-genomics/.github/blob/master/CODE_OF_CONDUCT.md)
-- 需要帮助或不确定该开在哪，见[支持指南](https://github.com/holtwood-genomics/.github/blob/master/SUPPORT.md)
+- 各仓库优先看自己的 `CONTRIBUTING.md`；没有时参考组织级[贡献指南](https://github.com/holtwood-genomics/.github/blob/master/CONTRIBUTING.md)。
+- 安全问题请使用私有漏洞上报，见[安全策略](https://github.com/holtwood-genomics/.github/blob/master/SECURITY.md)。
+- 其他问题见[支持指南](https://github.com/holtwood-genomics/.github/blob/master/SUPPORT.md)。
 
----
-
-维护者：[holtwood](https://github.com/holtwood) · 当前方向：[holtwood-systems](https://github.com/holtwood-systems) · 比赛：[holtwood-arena](https://github.com/holtwood-arena)
+维护者：[holtwood](https://github.com/holtwood) · 当前方向：[holtwood-systems](https://github.com/holtwood-systems)
